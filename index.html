@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyria 4 完整教學簡報</title>
+<meta name="claude:search" content="依科技兔影片整理的 Google Lyria 4 互動教學簡報，介紹 Flow Music 的使用方式、點數費用、提示詞五要素、分段修改歌曲與商用著作權注意事項。可左右切換投影片，內含提示詞產生器、點數計算器、修改指令範本、國小課間律動歌實作案例與隨堂測驗。綠白粉紅色塊的簡報風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef7f2);--mute:light-dark(#4a4a4a,#a9c2b6);--em:#00a86b;--emk:light-dark(#007a4e,#3fd49a);--pk:light-dark(#ffd6e0,#4a2430);--pkink:light-dark(#0b0b0b,#ffe3ea);--card:light-dark(#f3f6f4,#0b2419);--line:light-dark(#d7dfda,#1c3d2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk","Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0 0 .5em}
+h2{font-size:clamp(28px,4.2vw,46px)}h3{font-size:20px;margin-bottom:.3em}
+p{margin:0 0 .8em;max-width:68ch}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+code{background:var(--card);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--em);color:#fff;font-weight:700;font-size:14px;padding:3px 10px;border-radius:3px;margin-bottom:14px}
+.note{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deck{display:flex;height:calc(100dvh - 64px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s:not(.cover){display:flex;flex-direction:column}
+.s:not(.cover)>.in{margin-block:auto;width:100%}
+.s p{max-width:none}
+.in>p{font-size:18px}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) clamp(16px,5vw,72px)}
+.in{max-width:1240px;margin:0 auto}
+nav.bar{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;border-top:2px solid var(--ink);background:var(--bg)}
+nav.bar button{min-width:44px;height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:800;border-radius:4px;padding:0 14px}
+nav.bar button:disabled{opacity:.3;cursor:default}
+#prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--em);width:0;transition:width .3s}
+#cnt{font-weight:800;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+#menu{position:fixed;inset:auto 12px 76px auto;width:min(340px,calc(100% - 24px));max-height:60vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:8px;display:none;z-index:5}
+#menu.on{display:block}
+#menu a{display:block;padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:4px}
+#menu a:hover,#menu a.cur{background:var(--pk);color:var(--pkink)}
+</style>
+
+<main id="deck">
+
+<!-- 1 封面 -->
+<style>
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;height:100%;padding:0}
+.cover .l{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+.cover h1{font-size:clamp(34px,4.6vw,56px);line-height:1.3;letter-spacing:.03em;margin-bottom:.6em}
+.cover h1 span{display:block;word-break:keep-all}
+.cover h1 .sub{font-size:.62em;font-weight:800;color:var(--emk);letter-spacing:.01em;margin-top:.35em}
+.cover .r{background:var(--em);display:flex;align-items:center;justify-content:center;padding:24px}
+.cover .r svg{width:100%;max-width:520px;height:auto}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:15px;margin-top:8px}
+.qr{display:flex;align-items:center;gap:16px;margin-top:22px}
+.qr svg{width:132px;height:132px;flex:none;border:2px solid var(--ink);border-radius:6px;background:#fff}
+.qr b{display:block;font-size:18px}.qr span{font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+@media(max-width:760px){.cover{grid-template-columns:1fr;grid-template-rows:auto minmax(220px,1fr)}}
+</style>
+<section class="s cover" data-t="封面">
+  <div class="l">
+    <span class="tag">AI 音樂教學</span>
+    <h1><span>一句話做出一首歌</span><span class="sub">Google Lyria 4 完整上手</span></h1>
+    <p style="font-size:19px">在哪裡用、要不要錢、提示詞怎麼寫，到只改其中一段、能不能商用，一次學會。</p>
+    <p class="note" style="margin-top:20px">用 ← → 鍵、下方按鈕或左右滑動切換投影片；按 F 或右下角「全螢幕」可全螢幕播放</p>
+    <div class="qr"><svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="簡報網址 QR Code"><rect width="37" height="37" fill="#fff"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM31,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM13,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM20,3h1v1h-1zM25,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM34,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM15,6h1v1h-1zM19,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM34,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM31,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM11,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM26,9h1v1h-1zM3,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM32,10h1v1h-1zM33,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM34,11h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM19,12h1v1h-1zM25,12h1v1h-1zM29,12h1v1h-1zM30,12h1v1h-1zM31,12h1v1h-1zM34,12h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM12,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM22,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM33,13h1v1h-1zM34,13h1v1h-1zM3,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM11,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM6,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM17,15h1v1h-1zM21,15h1v1h-1zM29,15h1v1h-1zM32,15h1v1h-1zM33,15h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM16,16h1v1h-1zM19,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM24,16h1v1h-1zM26,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM32,16h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM23,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM32,18h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM31,19h1v1h-1zM33,19h1v1h-1zM34,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM27,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM2,21h1v1h-1zM3,21h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM18,21h1v1h-1zM21,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM30,21h1v1h-1zM33,21h1v1h-1zM34,21h1v1h-1zM3,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM23,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM2,23h1v1h-1zM3,23h1v1h-1zM7,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM25,23h1v1h-1zM28,23h1v1h-1zM34,23h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM30,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM3,25h1v1h-1zM5,25h1v1h-1zM9,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM31,25h1v1h-1zM2,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM9,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM33,26h1v1h-1zM34,26h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM19,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM26,27h1v1h-1zM30,27h1v1h-1zM31,27h1v1h-1zM33,27h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM22,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM30,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM11,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM32,30h1v1h-1zM2,31h1v1h-1zM4,31h1v1h-1zM5,31h1v1h-1zM6,31h1v1h-1zM8,31h1v1h-1zM10,31h1v1h-1zM13,31h1v1h-1zM14,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM18,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM22,31h1v1h-1zM23,31h1v1h-1zM25,31h1v1h-1zM29,31h1v1h-1zM31,31h1v1h-1zM32,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM2,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM13,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM28,32h1v1h-1zM29,32h1v1h-1zM31,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM10,33h1v1h-1zM13,33h1v1h-1zM14,33h1v1h-1zM15,33h1v1h-1zM17,33h1v1h-1zM18,33h1v1h-1zM20,33h1v1h-1zM24,33h1v1h-1zM25,33h1v1h-1zM26,33h1v1h-1zM29,33h1v1h-1zM30,33h1v1h-1zM31,33h1v1h-1zM34,33h1v1h-1zM2,34h1v1h-1zM3,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM11,34h1v1h-1zM12,34h1v1h-1zM14,34h1v1h-1zM15,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM18,34h1v1h-1zM19,34h1v1h-1zM21,34h1v1h-1zM22,34h1v1h-1zM23,34h1v1h-1zM25,34h1v1h-1zM27,34h1v1h-1zM28,34h1v1h-1zM30,34h1v1h-1zM32,34h1v1h-1z" fill="#000"/></svg><div><b>掃描 QR Code 開啟簡報</b><span>jie0710git.github.io/xinjia-ai-music</span></div></div>
+  </div>
+  <div class="r" aria-hidden="true">
+    <svg viewBox="0 0 520 420">
+      <rect x="20" y="40" width="480" height="340" rx="10" fill="#fff"/>
+      <text x="44" y="82" font-size="18" font-weight="800" fill="#0b0b0b" font-family="Noto Sans TC,sans-serif">Lyria 4 先排好整首歌的計畫</text>
+      <g font-family="Noto Sans TC,sans-serif" font-size="14" font-weight="700">
+        <rect x="44" y="110" width="70" height="56" fill="#d8efe4"/><text x="56" y="143" fill="#0b0b0b">前奏</text>
+        <rect x="118" y="110" width="110" height="56" fill="#ffd6e0"/><text x="148" y="143" fill="#0b0b0b">主歌 1</text>
+        <rect x="232" y="110" width="110" height="56" fill="#00a86b"/><text x="268" y="143" fill="#fff">副歌</text>
+        <rect x="346" y="110" width="110" height="56" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="3" stroke-dasharray="6 4"/><text x="370" y="143" fill="#0b0b0b">主歌 2 ✎</text>
+      </g>
+      <g fill="#00a86b">
+        <rect x="44" y="230" width="6" height="40"/><rect x="56" y="215" width="6" height="70"/><rect x="68" y="240" width="6" height="20"/><rect x="80" y="205" width="6" height="90"/><rect x="92" y="225" width="6" height="50"/><rect x="104" y="235" width="6" height="30"/><rect x="116" y="200" width="6" height="100"/><rect x="128" y="220" width="6" height="60"/><rect x="140" y="210" width="6" height="80"/><rect x="152" y="238" width="6" height="24"/><rect x="164" y="198" width="6" height="104"/><rect x="176" y="222" width="6" height="56"/><rect x="188" y="212" width="6" height="76"/><rect x="200" y="232" width="6" height="36"/><rect x="212" y="204" width="6" height="92"/><rect x="224" y="226" width="6" height="48"/><rect x="236" y="196" width="6" height="108"/><rect x="248" y="216" width="6" height="68"/><rect x="260" y="230" width="6" height="40"/><rect x="272" y="206" width="6" height="88"/><rect x="284" y="236" width="6" height="28"/><rect x="296" y="214" width="6" height="72"/><rect x="308" y="200" width="6" height="100"/><rect x="320" y="228" width="6" height="44"/>
+      </g>
+      <g fill="#e2557a">
+        <rect x="350" y="218" width="6" height="64"/><rect x="362" y="206" width="6" height="88"/><rect x="374" y="232" width="6" height="36"/><rect x="386" y="212" width="6" height="76"/><rect x="398" y="224" width="6" height="52"/><rect x="410" y="202" width="6" height="96"/><rect x="422" y="234" width="6" height="32"/><rect x="434" y="216" width="6" height="68"/><rect x="446" y="228" width="6" height="44"/>
+      </g>
+      <text x="44" y="342" font-size="14" fill="#4a4a4a" font-family="Noto Sans TC,sans-serif">只重做虛線那一段，其他段落維持原樣</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 本堂課 -->
+<style>
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:20px}
+.agenda button{text-align:left;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:16px 18px;border-radius:6px;min-height:92px;display:flex;flex-direction:column;gap:4px}
+.agenda button:hover{background:var(--pk);color:var(--pkink)}
+.agenda b{font-size:20px}.agenda span{font-size:14px;color:inherit;opacity:.75}
+</style>
+<section class="s" data-t="這堂課會學到什麼">
+  <div class="in">
+    <span class="tag">課程地圖</span>
+    <h2>這堂課回答以下問題</h2>
+    <p>點任一張卡片可以直接跳到那一段。</p>
+    <div class="agenda" id="agenda"></div>
+  </div>
+</section>
+
+<!-- 3 Lyria 4 是什麼 -->
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.feat details{border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
+.feat summary{list-style:none;padding:18px;cursor:pointer;min-height:44px}
+.feat summary::-webkit-details-marker{display:none}
+.feat summary b{display:block;font-size:22px;line-height:1.2;margin-top:6px}
+.feat summary small{color:var(--emk);font-weight:800}
+.feat details[open]{background:var(--pk);color:var(--pkink)}
+.feat details div{padding:0 18px 18px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.facts span{background:var(--card);padding:8px 14px;border-radius:4px;font-size:15px}
+@media(max-width:820px){.feat{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="Lyria 4 是什麼">
+  <div class="in">
+    <span class="tag">第 1 問</span>
+    <h2>Lyria 4 是什麼？它新在哪裡？</h2>
+    <p>Lyria 4 是 Google 在 12 月推出的 AI 音樂模型：用文字描述想要的歌，旋律、伴奏、歌詞和歌聲一次完成。它<strong>不是一個 App</strong>，而是藏在 Google 產品背後的模型，一般人最好上手的入口是 Flow Music。</p>
+    <p class="note">點開下面三張卡片，看三個主要的新東西。</p>
+    <div class="feat">
+      <details><summary><small>新功能 1</small><b>先想好整首歌，再開始做</b></summary><div>前奏多長、副歌何時進來、速度、樂器、歌詞……先排好一份計畫，才產生聲音，所以整首歌結構比較完整。</div></details>
+      <details><summary><small>新功能 2</small><b>可以只改其中一段</b></summary><div>早期 AI 音樂哪裡不對就只能整首重來。現在可以說「把第二段歌詞換掉」或「把吉他換成別的樂器」，其他地方保留。</div></details>
+      <details><summary><small>新功能 3</small><b>用你自己的聲音開始</b></summary><div>哼一段旋律，或錄一段吉他，讓它延伸成一整首歌。（這個功能有地區限制，要看自己的帳號有沒有。）</div></details>
+    </div>
+    <div class="facts"><span>長度：2 月 Gemini 裡的 Lyria 3 只有 30 秒 → Lyria 4 最長 5 分鐘</span><span>Google 官方舉例的語言：英文、日文、法文（沒提中文）</span><span>官方承認部分語言的發音仍在改進</span></div>
+  </div>
+</section>
+
+<!-- 4 在哪裡用 -->
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.panel{border:2px solid var(--ink);border-radius:6px;padding:20px}
+.panel.g{background:var(--em);color:#fff;border-color:var(--em)}
+.panel.g h3{color:#fff}
+.panel ul{margin:0;padding-left:1.2em}.panel li{margin:.3em 0}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="在哪裡用">
+  <div class="in">
+    <span class="tag">第 2 問</span>
+    <h2>在哪裡用？打開 Flow Music 就對了</h2>
+    <div class="two">
+      <div class="panel g">
+        <h3>Flow Music（建議）</h3>
+        <ul>
+          <li>網址：flowmusic.app</li>
+          <li>iPhone 與 Android 都有 App</li>
+          <li>台灣可以用，介面部分中文、部分英文</li>
+          <li>條件：年滿 18 歲 + Google 帳號</li>
+          <li>預設模型就是 Lyria 4</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Gemini App（要分清楚）</h3>
+        <ul>
+          <li>Gemini 也能做歌，但在台灣<strong>只有最貴的 AI Ultra 方案</strong>用的是 Lyria 4</li>
+          <li>其他方案仍是上一代 Lyria 3.5</li>
+          <li>想試 Lyria 4，直接用 Flow Music 最省事</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">確認方法：在 Flow Music 點上方的 Producer，裡面的 Music model 欄位就會顯示 Lyria 4。</p>
+  </div>
+</section>
+
+<!-- 5 要不要錢 -->
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.seg button{border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 14px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--em);height:44px}
+.big{font-size:clamp(48px,8vw,88px);font-weight:900;line-height:1;color:var(--emk)}
+.out{background:var(--pk);color:var(--pkink);border-radius:6px;padding:22px}
+.warn{border-left:6px solid var(--em);background:var(--card);padding:14px 16px;margin-top:16px;border-radius:0 6px 6px 0}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="要不要錢">
+  <div class="in">
+    <span class="tag">第 3 問</span>
+    <h2>要不要錢？免費就能開始，用點數計算</h2>
+    <p>不需要信用卡。做一首歌扣 <strong>5 點</strong>；免費帳號每天會補點數。</p>
+    <div class="calc">
+      <div>
+        <b>選擇方案</b>
+        <div class="seg" id="plan">
+          <button data-p="free" aria-pressed="true">免費帳號（每日 30 點）</button>
+          <button data-p="pro" aria-pressed="false">Google AI Pro（每月 1 萬點）</button>
+        </div>
+        <span id="ptsv" hidden>30</span>
+        <input id="pts" type="range" min="5" max="10000" step="5" value="30" hidden>
+        <div class="warn"><b>別漏掉這一步：</b>網頁版和 iPhone 第一次登入時，畫面上會有 Google One 福利選項，要自己打勾，否則用不到會員點數。</div>
+      </div>
+      <div class="out">
+        <div>可以做出約</div>
+        <div class="big" id="songs">6</div>
+        <div>首歌</div>
+        <p class="note" id="plannote" style="color:inherit;margin-top:12px">每日補 30 點 ÷ 每首 5 點</p>
+      </div>
+    </div>
+    <p class="note">AI Pro 方案影片中為每月 NT$650、1 萬點，Google 說約可做 2000 首。價格與點數以官方最新公告為準。</p>
+  </div>
+</section>
+
+<!-- 6 做第一首歌 -->
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;border-radius:4px;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--em);border-color:var(--em);color:#fff}
+.tp{border:2px solid var(--ink);border-radius:6px;padding:20px;min-height:200px}
+.tp[hidden]{display:none}
+.chat{background:var(--card);border-radius:6px;padding:14px 16px;font-size:17px;margin:10px 0}
+.chat b{color:var(--emk)}
+.tpg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.tpg{grid-template-columns:1fr}}
+.songs{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+.songs a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;background:var(--em);color:#fff;font-weight:800;border-radius:4px;text-decoration:none}
+.songs a:hover{background:var(--ink);color:var(--bg)}
+</style>
+<section class="s" data-t="做出第一首歌">
+  <div class="in">
+    <span class="tag">第 4 問</span>
+    <h2>怎麼做出第一首歌？三種開始方式</h2>
+    <p>登入後是一個聊天畫面，跟你對話的 AI 叫 <strong>Producer（製作人）</strong>。把它當成你請來的音樂製作人，想要什麼歌直接講。</p>
+    <div class="tabs" role="tablist" id="starttabs">
+      <button role="tab" aria-selected="true" data-k="a">① 打一句話</button>
+      <button role="tab" aria-selected="false" data-k="b">② 貼自己的歌詞</button>
+      <button role="tab" aria-selected="false" data-k="c">③ 哼一段旋律</button>
+    </div>
+    <div class="tp" data-k="a">
+      <h3>最簡單：用一句話描述</h3>
+      <div class="tpg"><div class="chat" style="white-space:pre-line;margin:0"><b>示範提示：</b>
+做一首輕快的流行歌，用繁體中文(台灣)演唱。
+感覺：適合國小學生，節奏輕快，朗朗上口，類似動漫曲目。
+樂器：手指撥弦的木吉他及輕柔的手拍鼓開場，配合電吉他演奏。
+歌手：聲音溫暖悅耳的女聲。
+長度：約 3 分。
+主題：國小課間活動時間，學生出來做運動的背景歌曲。</div>
+      <div><p><strong>結果：</strong>約 30 秒就生成，長度剛好 1 分 30 秒；確實用國語演唱</p>
+      <div class="songs">
+        <a href="https://www.flowmusic.app/song/2d60daaf-df0b-4718-853e-5daf563a7940" target="_blank" rel="noopener">▶ 聽示範歌曲 1</a>
+        <a href="https://www.flowmusic.app/song/e932ede3-35f2-4807-9a55-b8b9e2b09911" target="_blank" rel="noopener">▶ 聽示範歌曲 2</a>
+      </div>
+      <p><strong>要注意：</strong>有些音準和內容跟我們預想的不一定相同，AI 寫的歌詞和唱的音準一定要自己看和聽一遍。常常會出現簡體中文，要自己修正成繁體中文。</p></div></div>
+    </div>
+    <div class="tp" data-k="b" hidden>
+      <h3>貼上你自己寫的歌詞</h3>
+      <p>最能掌控內容，也跟著作權有關（見第 6 問）。格式請看下一張「提示詞產生器」。</p>
+      <p>作者用自寫歌詞【十點十分！新嘉動起來！】測試發音，結果在後面的「中文發音實測」。</p>
+    </div>
+    <div class="tp" data-k="c" hidden>
+      <h3>哼一段旋律給它</h3>
+      <p>輸入框旁的 <strong>＋</strong> → 選「錄音」→ 直接哼。也可以上傳音訊。</p>
+      <p>作者在台灣把一段 10 秒歌聲上傳，沒有被擋，AI 接著往下做成 1 分鐘的歌。但 Google 表示此功能<strong>有地區差異</strong>，先確認你的帳號有沒有。</p>
+      <div class="warn"><b>錄自己的聲音前：</b>到帳戶設定，把「協助改善 Google Flow Music」關掉（預設是開啟），Google 就不會拿你的內容去改進產品。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 提示詞產生器 -->
+<style>
+.pb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
+.f{margin-bottom:12px}
+.f label{display:block;font-weight:800;margin-bottom:4px}
+.f label small{font-weight:400;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.f textarea{min-height:110px;resize:vertical}
+#pform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-content:start}
+#pform .f:has(textarea),#pform .f:has(#mode){grid-column:1/-1;order:2}
+#pform .f:has(textarea){margin-bottom:0}
+#pform .f{margin-bottom:8px}
+#pform ~ div .note,.in>.note{margin-bottom:0}
+#pform .f textarea#ly{min-height:72px}
+@media(max-width:600px){#pform{grid-template-columns:1fr}}
+.res{background:var(--ink);color:var(--bg);border-radius:6px;padding:18px;position:sticky;top:0}
+.res pre{white-space:pre-wrap;margin:0 0 12px;font:15px/1.7 "Noto Sans TC",monospace}
+.btn{background:var(--em);color:#fff;border:0;border-radius:4px;padding:10px 18px;min-height:44px;font-weight:800}
+.five{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.five span{background:var(--pk);color:var(--pkink);padding:4px 12px;border-radius:3px;font-weight:700;font-size:15px}
+@media(max-width:820px){.pb{grid-template-columns:1fr}.res{position:static}}
+</style>
+<section class="s" data-t="提示詞五要素">
+  <div class="in">
+    <span class="tag">第 5 問</span>
+    <h2>不懂樂理？照五個欄位填就好</h2>
+    <p>影片作者把 Google 官方指南整理成五件事：</p>
+    <div class="five"><span>什麼歌</span><span>什麼感覺</span><span>什麼樂器</span><span>誰來唱</span><span>唱什麼</span></div>
+    <div class="pb">
+      <form id="pform" onsubmit="return false">
+        <div class="f"><label for="g">什麼歌 <small>曲風，可加年代</small></label><input id="g" value="輕快的流行歌" placeholder="例如：90 年代嘻哈、民謠"></div>
+        <div class="f"><label for="m">什麼感覺 <small>心情與快慢，不用寫 BPM</small></label><input id="m" value="溫暖、有點好笑，節奏輕快" placeholder="例如：慢歌、輕快一點"></div>
+        <div class="f"><label for="i">什麼樂器 <small>最好寫出怎麼彈</small></label><input id="i" value="手指撥弦的木吉他、輕柔的手拍鼓" placeholder="例如：手指撥弦的木吉他"></div>
+        <div class="f"><label for="v">誰來唱 <small>描述聲音，不要寫歌手名字</small></label><input id="v" value="聲音溫暖的女聲" placeholder="例如：沙啞的男聲"></div>
+        <div class="f"><label for="lang">用什麼語言唱</label><select id="lang"><option>國語</option><option>台語</option><option>英文</option><option>日文</option></select></div>
+        <div class="f"><label for="ly">唱什麼 <small>講故事，或貼自己的歌詞</small></label>
+          <select id="mode"><option value="story">讓 AI 依故事寫歌詞</option><option value="lyrics">貼上自己寫的歌詞</option></select>
+        </div>
+        <div class="f"><textarea id="ly" aria-label="故事或歌詞">幫好朋友慶生，回憶我們大學一起熬夜趕報告的日子</textarea></div>
+        <div class="f"><label for="len">長度</label><select id="len"><option>約 1 分鐘</option><option selected>約 1 分半</option><option>約 3 分鐘</option><option>約 5 分鐘</option></select></div>
+      </form>
+      <div><div class="res" style="position:static">
+        <b style="color:var(--em)">產生的提示詞</b> <span style="font-size:13px;opacity:.7">（左邊欄位為示範內容，可自由修改）</span>
+        <pre id="pout"></pre>
+        <button class="btn" id="pcopy">複製提示詞</button> <span id="pmsg" class="note" style="color:inherit"></span>
+      </div>
+        <div class="warn" style="font-size:15px"><b>三個小規則：</b>① 歌詞語言會跟著你打字的語言走，要中文歌就用中文寫。② 貼歌詞時，先寫完前面幾項，換行打 <code>Lyrics:</code>，下面再貼歌詞。③ 想要有人回唱某一句，就把那句用括號括起來。</div></div>
+    </div>
+    
+  </div>
+</section>
+
+<!-- 8 中文實測 -->
+<style>
+.test{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:16px}
+.test button{border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:18px;text-align:left;min-height:120px}
+.test button b{display:block;font-size:26px}
+.test button span{display:none;margin-top:8px;font-size:15px}
+.test button.on{background:var(--pk);border-color:var(--pk);color:var(--pkink)}
+.test button.on span{display:block}
+.row8{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:16px}
+.row8 .test{margin:0;grid-template-columns:1fr}
+.row8 .test button{height:100%}
+.row8 .warn{display:flex;align-items:center;font-size:18px}
+@media(max-width:700px){.row8{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="中文發音實測">
+  <div class="in">
+    <span class="tag">中文實測</span>
+    <h2>Google 沒提中文，實際唱得好嗎？</h2>
+    <p>作者自寫歌詞【十點十分！新嘉動起來！】大部分發音正確，但有些字還是會有錯誤。點卡片看結果。</p>
+    <div class="row8">
+      <div class="test">
+      <button><b>朝氣</b>會怎麼唸？<span>✘ 唸成「（ㄔㄠˊ）氣」</span></button>
+    </div>
+      <div class="warn" style="margin-top:0"><p style="margin:0"><b>作者結論：</b>每次都是國語、咬字清楚。雖然官方沒列中文，自己實測是可以用的。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 怎麼改 -->
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.three div{background:var(--pk);color:var(--pkink);border-radius:6px;padding:16px}
+.three b{font-size:22px;display:block}
+@media(max-width:760px){.three{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="只改其中一段">
+  <div class="in">
+    <span class="tag">第 5 問（續）</span>
+    <h2>不喜歡某一段？跟 Producer 講清楚三件事</h2>
+    <div class="three"><div><b>改哪裡</b>例如：第二段主歌的歌詞</div><div><b>改成什麼</b>貼上新的歌詞</div><div><b>什麼不要動</b>旋律、歌手聲音、速度、伴奏、其他段落</div></div>
+    <div class="pb">
+      <div>
+        <div class="f"><label for="ew">改哪裡</label><select id="ew"><option>第二段主歌的歌詞</option><option>第一段主歌的歌詞</option><option>副歌的歌詞</option><option>橋段的歌詞</option></select></div>
+        <div class="f"><label for="en">新的歌詞</label><textarea id="en">（在這裡貼上新的歌詞）</textarea></div>
+        <div class="f"><label for="ek">保留不變</label><input id="ek" value="旋律、歌手的聲音、速度和伴奏"></div>
+      </div>
+      <div class="res">
+        <b style="color:var(--em)">修改指令</b>
+        <pre id="eout"></pre>
+        <button class="btn" id="ecopy">複製指令</button> <span id="emsg" class="note" style="color:inherit"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 其他修改與技巧 -->
+<style>
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.grid4 div{border:2px solid var(--ink);border-radius:6px;padding:16px}
+.grid4 b{display:block;font-size:19px;margin-bottom:4px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="s" data-t="換曲風與修改技巧">
+  <div class="in">
+    <span class="tag">進階修改</span>
+    <h2>除了改歌詞，還能這樣改</h2>
+    <div class="grid4">
+      <div><b>換曲風</b>同一首歌改成 R&amp;B</div>
+      <div><b>換樂器</b>木吉他換成合成器</div>
+      <div><b>加長</b>把歌延伸得更長</div>
+      <div><b>換語言</b>歌詞翻成別的語言，Google 說聽起來仍是同一人在唱</div>
+    </div>
+    <div class="two">
+      <div class="panel g"><h3>技巧 1：一次改一整段</h3><p style="margin:0">一次改一整段或 10 秒以上，Google 表示接起來比較順；只改很短一小段，效果反而不好。</p></div>
+      <div class="panel"><h3>技巧 2：Edit details 只改「顯示」</h3><p style="margin:0">歌曲選單的 Edit details 只改畫面上的歌詞文字，<strong>不會重新唱</strong>。</p></div>
+    </div>
+    <div class="warn"><b>下載與發布：</b>可下載 MP3、WAV 等格式，免費帳號也行，下載不需要先發布。做好的歌預設只有知道連結的人看得到，按「發布」才會公開。</div>
+  </div>
+</section>
+
+<!-- 10b 實作案例 -->
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.flow span{flex:1 1 150px;background:var(--card);border-radius:4px;padding:10px 12px;font-weight:700;font-size:15px}
+.flow span b{color:var(--emk);margin-right:4px}
+.src{background:var(--card);border-radius:6px;padding:16px}
+.src pre{white-space:pre-wrap;margin:0 0 10px;font:15px/1.7 "Noto Sans TC",sans-serif}
+.ck{list-style:none;padding:0;margin:0}
+.ck li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ck li i{font-style:normal;font-weight:900;color:var(--emk)}
+.ck li.miss{background:var(--pk);color:var(--pkink);padding-inline:8px;border-radius:4px}
+.ck li.miss i{color:#c2185b}
+</style>
+<section class="s" data-t="實作案例：新嘉國小律動歌">
+  <div class="in">
+    <span class="tag">實作案例</span>
+    <h2>用 ChatGPT ＋ Flow Music 做「新嘉國小課間律動歌」</h2>
+    <div class="flow"><span><b>①</b>ChatGPT 寫歌詞與提示詞</span><span><b>②</b>自己讀過、修改歌詞</span><span><b>③</b>貼到 Flow Music 生成</span><span><b>④</b>不滿意的段落單獨重做</span></div>
+    <div class="pb">
+      <div>
+        <h3>步驟 ①：給 ChatGPT 的提示詞</h3>
+        <div class="src">
+          <pre id="gptp">曲風：校園律動歌。
+感覺：適合國小學生，節奏輕快，朗朗上口，加入節奏口令、重複唱句及押韻設計，讓孩子聽幾次就能跟著唱、跟著動。
+樂器：手指撥弦的木吉他及輕柔的手拍鼓開場，配合電吉他演奏。
+歌手：聲音溫暖悅耳的女聲，用繁體中文(台灣)演唱。
+長度：約 3 分。
+主題：一首適合國小十點十分課間活動、晨間運動、跑步、跳繩及全校律動的歌曲。
+幫我改成新嘉國小專屬版本，給我完整歌詞及可以直接貼到 Google Flow Music的提示詞。</pre>
+          <button class="btn" id="gcopy">複製提示詞</button> <span id="gmsg" class="note"></span>
+        </div>
+      </div>
+      <div>
+        <h3>用五要素檢查這份提示詞</h3>
+        <ul class="ck">
+          <li><i>✔</i><span><b>什麼歌（曲風）：</b>寫明「校園律動歌」，風格會更穩定。</span></li>
+          <li><i>✔</i><span><b>什麼感覺：</b>寫出對象（國小學生）、快慢（輕快）和效果（跟著唱、跟著動），很完整。</span></li>
+          <li><i>✔</i><span><b>什麼樂器：</b>寫出「手指撥弦」的彈法，還指定開場樂器，正是影片建議的寫法。</span></li>
+          <li><i>✔</i><span><b>誰來唱：</b>描述聲音特質，沒有寫歌手名字。語言建議寫「用國語演唱」，因為「繁體中文」指的是文字，不是唱的語言。</span></li>
+          <li><i>✔</i><span><b>唱什麼：</b>主題清楚：十點十分課間活動、跑步、跳繩、全校律動。3 分鐘也在 Lyria 4 最長 5 分鐘的範圍內。</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="s" data-t="實作案例：貼到 Flow Music">
+  <div class="in">
+    <span class="tag">實作案例</span>
+    <h2>步驟 ③：整理成可直接貼到 Flow Music 的格式</h2>
+    <div class="pb">
+      <div>
+        <div class="f"><label for="sch">學校名稱</label><input id="sch" value="新嘉國小"></div>
+        <div class="f"><label for="sg">什麼歌（用在什麼場合）</label><input id="sg" value="課間活動時間"></div>
+        <div class="f"><label for="sly">貼上 ChatGPT 給的歌詞 <small>先讀過、改掉不自然的用語</small></label><textarea id="sly" style="min-height:96px">（主歌一）
+把 ChatGPT 寫好的歌詞貼在這裡
+（副歌）
+想要全校一起喊的口令用括號 (跳！跳！跳！)</textarea></div>
+      </div>
+      <div class="res">
+        <b style="color:var(--em)">Flow Music 提示詞</b>
+        <pre id="fout"></pre>
+        <button class="btn" id="fcopy">複製到 Flow Music</button> <span id="fmsg" class="note" style="color:inherit"></span>
+      </div>
+    </div>
+    <div class="warn" style="font-size:15px;margin-top:10px"><b>上線前檢查：</b>① AI 寫的歌詞可能出現不像台灣用語的句子，逐句讀過。② 想讓孩子跟著回喊的口令，用括號括起來。③ 生成後某段不順，只重做那一段（一次改一整段或 10 秒以上）。④ 由老師或學生把歌詞改寫成自己的原創內容，比較能主張歌詞的著作權；上傳 YouTube 記得標示使用 AI。</div>
+  </div>
+</section>
+
+<!-- 10c 成果 -->
+<style>
+.song{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:24px;margin-top:10px;align-items:start}
+.song figure{margin:0;border-radius:8px;overflow:hidden;background:#000}
+.song figure img{display:block;width:100%;aspect-ratio:20/11;object-fit:cover}
+.song audio{width:100%;margin-top:12px}
+.song .meta2{font-size:15px;color:var(--mute);margin-top:8px}
+.lyrics{height:min(50vh,420px);overflow-y:auto;border:2px solid var(--ink);border-radius:8px;padding:150px 18px;text-align:center;background:var(--bg);scroll-behavior:smooth;position:relative}
+
+.ly-sec{margin-bottom:18px}
+.ly-sec b{display:block;color:var(--emk);font-size:15px;margin-bottom:2px}
+.ly-sec b small{font-weight:400;color:var(--mute);font-size:12px}
+.ly-sec .ln{display:block;width:fit-content;margin:0 auto;font-size:20px;line-height:1.7;cursor:pointer;border-radius:4px;padding:0 6px;transition:transform .2s,color .2s}
+.ly-sec .ln:hover{background:var(--card)}
+.ly-sec .ln.done{color:var(--mute);opacity:.5}
+.ly-sec .ln.on{font-size:26px;font-weight:900;transform:scale(1.04);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,#e2557a var(--p,0%),var(--ink) var(--p,0%))}
+.lyctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:14px;color:var(--mute)}
+.lyctl button{min-height:36px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;padding:2px 10px;font-weight:700;font-size:14px}
+.lyctl b{color:var(--ink);min-width:72px;text-align:center}
+.synct{background:var(--em)!important;color:#fff!important;border-color:var(--em)!important}
+.syncp{margin-top:10px;border:2px dashed #e2557a;border-radius:8px;padding:12px 16px;background:var(--card)}
+.syncp p{margin:0 0 8px;font-size:15px}
+.syncrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.syncrow button{min-height:40px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 12px;font-weight:700}
+.syncrow .synctap{background:#e2557a;border-color:#e2557a;color:#fff;font-size:18px;min-height:52px;padding:6px 22px}
+.syncrow .synctap:disabled{opacity:.4}
+#syncS{font-weight:700}
+#syncX{width:100%;min-height:70px;margin-top:8px;font:13px monospace}
+.ly-sec .ln.nx{outline:3px solid #e2557a;outline-offset:2px}
+
+@media(max-width:820px){.song{grid-template-columns:1fr}.lyrics{height:auto;max-height:none}}
+</style>
+<section class="s" data-t="成果：十點十分！新嘉動起來！">
+  <div class="in">
+    <span class="tag">實作成果</span>
+    <h2>十點十分！新嘉動起來！</h2>
+    <div class="song">
+      <div>
+        <figure><img src="scene.jpg" alt="Q版插圖：新嘉國小的學生在操場上做課間活動，有人跑步、跳繩、拍手、伸展，太陽公公瞇瞇笑，校舍時鐘指著十點十分"></figure>
+        <audio id="aud" controls preload="metadata" src="song.mp3">你的瀏覽器不支援音訊播放。</audio>
+        <p class="meta2">用 Flow Music（Lyria 4）製作，長度 3 分 44 秒。適合十點十分課間活動、晨間運動、跑步、跳繩和全校律動。</p>
+      </div>
+      <div class="lyrics" id="lyr" tabindex="0" aria-label="完整歌詞">
+<div class="ly-sec"><b>前奏<small> Intro</small></b>
+<span class="ln" data-s="1.88" data-e="5.18">叮咚叮咚 十點十分</span>
+<span class="ln" data-s="5.18" data-e="7.12">新嘉的孩子準備好</span>
+<span class="ln" data-s="7.12" data-e="8.86">拍拍手 踏踏腳</span>
+<span class="ln" data-s="8.86" data-e="10.63">伸伸腰 跳一跳</span>
+<span class="ln" data-s="10.63" data-e="12.51">一二三四</span>
+<span class="ln" data-s="12.51" data-e="16.10">新嘉新嘉動起來</span>
+</div>
+<div class="ly-sec"><b>主歌<small> Verse</small></b>
+<span class="ln" data-s="16.10" data-e="17.91">太陽公公瞇瞇笑</span>
+<span class="ln" data-s="17.91" data-e="19.76">白白雲朵天空飄</span>
+<span class="ln" data-s="19.76" data-e="21.53">微風吹過綠樹梢</span>
+<span class="ln" data-s="21.53" data-e="23.38">新嘉校園真美好</span>
+<span class="ln" data-s="23.38" data-e="25.19">叮叮噹噹鐘聲響</span>
+<span class="ln" data-s="25.19" data-e="27.03">大家集合到操場</span>
+<span class="ln" data-s="27.03" data-e="28.87">挺起胸膛迎陽光</span>
+<span class="ln" data-s="28.87" data-e="30.65">小小身體大力量</span>
+</div>
+<div class="ly-sec"><b>導歌<small> Pre-Chorus</small></b>
+<span class="ln" data-s="30.65" data-e="32.45">左拍拍 右拍拍</span>
+<span class="ln" data-s="32.45" data-e="34.26">跟著節奏搖搖擺擺</span>
+<span class="ln" data-s="34.26" data-e="36.08">雙手打開 笑容打開</span>
+<span class="ln" data-s="36.08" data-e="37.91">準備好了就一起來</span>
+</div>
+<div class="ly-sec"><b>副歌<small> Chorus</small></b>
+<span class="ln" data-s="37.91" data-e="39.72">新嘉新嘉動起來</span>
+<span class="ln" data-s="39.72" data-e="41.54">跑跑跳跳樂開懷</span>
+<span class="ln" data-s="41.54" data-e="43.34">新嘉新嘉動起來</span>
+<span class="ln" data-s="43.34" data-e="45.16">健康快樂一起來</span>
+<span class="ln" data-s="45.16" data-e="47.01">跑一跑 跳一跳</span>
+<span class="ln" data-s="47.01" data-e="48.80">跟著音樂扭扭腰</span>
+<span class="ln" data-s="48.80" data-e="50.54">汗水滴滴笑聲飄</span>
+<span class="ln" data-s="50.54" data-e="52.44">天天運動身體好</span>
+<span class="ln" data-s="52.44" data-e="54.27">十點十分動起來</span>
+<span class="ln" data-s="54.27" data-e="56.11">十點十分一起來</span>
+<span class="ln" data-s="56.11" data-e="57.67">陽光活力多精彩</span>
+<span class="ln" data-s="57.67" data-e="59.74">我們是新嘉小孩</span>
+</div>
+<div class="ly-sec"><b>間奏口令<small> Instrumental</small></b>
+<span class="ln" data-s="59.74" data-e="61.73">嘿 嘿 新嘉</span>
+<span class="ln" data-s="61.73" data-e="63.39">嘿 嘿 加油</span>
+<span class="ln" data-s="63.39" data-e="65.20">跑跑跑 向前跑</span>
+<span class="ln" data-s="65.20" data-e="66.99">跳跳跳 開心跳</span>
+<span class="ln" data-s="66.99" data-e="68.83">新嘉新嘉真是好</span>
+<span class="ln" data-s="68.83" data-e="74.31">健康快樂沒煩惱</span>
+</div>
+<div class="ly-sec"><b>主歌<small> Verse</small></b>
+<span class="ln" data-s="74.31" data-e="76.10">小小跑鞋準備好</span>
+<span class="ln" data-s="76.10" data-e="77.91">沿著跑道慢慢跑</span>
+<span class="ln" data-s="77.91" data-e="79.73">一步一步跟著跑</span>
+<span class="ln" data-s="79.73" data-e="81.59">風兒陪我繞一繞</span>
+<span class="ln" data-s="81.59" data-e="83.36">手臂擺動腳步輕</span>
+<span class="ln" data-s="83.36" data-e="85.17">聽聽心跳的聲音</span>
+<span class="ln" data-s="85.17" data-e="87.04">不怕流汗有信心</span>
+<span class="ln" data-s="87.04" data-e="88.85">每天都有好心情</span>
+<span class="ln" data-s="88.85" data-e="90.71">小小跳繩握手中</span>
+<span class="ln" data-s="90.71" data-e="92.51">呼嚕呼嚕轉如風</span>
+<span class="ln" data-s="92.51" data-e="94.30">雙腳輕跳好輕鬆</span>
+<span class="ln" data-s="94.30" data-e="96.13">大家一起樂無窮</span>
+<span class="ln" data-s="96.13" data-e="97.94">跳繩畫出小圈圈</span>
+<span class="ln" data-s="97.94" data-e="99.74">雙腳輕輕離地面</span>
+<span class="ln" data-s="99.74" data-e="101.58">一次兩次再一遍</span>
+<span class="ln" data-s="101.58" data-e="103.38">每天進步一點點</span>
+</div>
+<div class="ly-sec"><b>導歌<small> Pre-Chorus</small></b>
+<span class="ln" data-s="103.38" data-e="105.20">左拍拍 右拍拍</span>
+<span class="ln" data-s="105.20" data-e="107.05">跟著節奏搖搖擺擺</span>
+<span class="ln" data-s="107.05" data-e="108.83">雙手打開 笑容打開</span>
+<span class="ln" data-s="108.83" data-e="110.67">準備好了就一起來</span>
+</div>
+<div class="ly-sec"><b>副歌<small> Chorus</small></b>
+<span class="ln" data-s="110.67" data-e="112.45">新嘉新嘉動起來</span>
+<span class="ln" data-s="112.45" data-e="114.25">跑跑跳跳樂開懷</span>
+<span class="ln" data-s="114.25" data-e="116.11">新嘉新嘉動起來</span>
+<span class="ln" data-s="116.11" data-e="117.91">健康快樂一起來</span>
+<span class="ln" data-s="117.91" data-e="119.77">跑一跑 跳一跳</span>
+<span class="ln" data-s="119.77" data-e="121.55">跟著音樂扭扭腰</span>
+<span class="ln" data-s="121.55" data-e="123.31">汗水滴滴笑聲飄</span>
+<span class="ln" data-s="123.31" data-e="125.15">天天運動身體好</span>
+<span class="ln" data-s="125.15" data-e="127.02">十點十分動起來</span>
+<span class="ln" data-s="127.02" data-e="128.84">十點十分一起來</span>
+<span class="ln" data-s="128.84" data-e="130.37">陽光活力多精彩</span>
+<span class="ln" data-s="130.37" data-e="132.59">我們是新嘉小孩</span>
+</div>
+<div class="ly-sec"><b>間奏口令<small> Instrumental</small></b>
+<span class="ln" data-s="132.59" data-e="138.59">嘿 嘿 嘿嘿</span>
+<span class="ln" data-s="139.75" data-e="141.58">一二三四</span>
+<span class="ln" data-s="141.58" data-e="143.40">二二三四</span>
+<span class="ln" data-s="143.40" data-e="145.18">三二三四</span>
+<span class="ln" data-s="145.18" data-e="146.99">四二三四</span>
+</div>
+<div class="ly-sec"><b>橋段<small> Bridge</small></b>
+<span class="ln" data-s="146.99" data-e="149.73">哪裡的孩子最有活力</span>
+<span class="ln" data-s="149.73" data-e="150.81">新嘉新嘉</span>
+<span class="ln" data-s="150.81" data-e="153.37">哪裡的孩子充滿朝氣</span>
+<span class="ln" data-s="153.37" data-e="154.47">新嘉新嘉</span>
+<span class="ln" data-s="154.47" data-e="156.06">跑跑跑 向前跑</span>
+<span class="ln" data-s="156.06" data-e="157.94">跳跳跳 開心跳</span>
+<span class="ln" data-s="157.94" data-e="159.66">天天運動 身體好</span>
+<span class="ln" data-s="159.66" data-e="161.53">新嘉新嘉我最驕傲</span>
+</div>
+<div class="ly-sec"><b>主歌<small> Verse</small></b>
+<span class="ln" data-s="161.53" data-e="163.34">你拍拍手 我拍拍手</span>
+<span class="ln" data-s="163.34" data-e="165.10">好朋友們一起加油</span>
+<span class="ln" data-s="165.10" data-e="166.90">你向前走 我向前走</span>
+<span class="ln" data-s="166.90" data-e="168.79">勇敢追夢不退縮</span>
+<span class="ln" data-s="168.79" data-e="170.68">一顆心 一個夢</span>
+<span class="ln" data-s="170.68" data-e="172.48">迎著陽光向前衝</span>
+<span class="ln" data-s="172.48" data-e="174.25">有你有我肩並肩</span>
+<span class="ln" data-s="174.25" data-e="176.07">一起迎接每一天</span>
+</div>
+<div class="ly-sec"><b>副歌<small> Chorus</small></b>
+<span class="ln" data-s="176.07" data-e="177.93">新嘉新嘉動起來</span>
+<span class="ln" data-s="177.93" data-e="179.71">跑跑跳跳樂開懷</span>
+<span class="ln" data-s="179.71" data-e="181.57">汗水滴滴笑聲飄</span>
+<span class="ln" data-s="181.57" data-e="183.36">天天運動身體好</span>
+<span class="ln" data-s="183.36" data-e="185.19">十點十分動起來</span>
+<span class="ln" data-s="185.19" data-e="187.01">十點十分一起來</span>
+<span class="ln" data-s="187.01" data-e="188.52">陽光活力多精彩</span>
+<span class="ln" data-s="188.52" data-e="193.54">我們是新嘉小孩</span>
+</div>
+<div class="ly-sec"><b>尾奏<small> Outro</small></b>
+<span class="ln" data-s="193.54" data-e="197.92">嘿嘿</span>
+<span class="ln" data-s="197.92" data-e="199.71">一二三四</span>
+<span class="ln" data-s="199.71" data-e="202.21">二二三四</span>
+</div>
+      </div>
+    </div>
+    <div class="lyctl"><span>點歌詞可從那句開始播放。字幕時間：</span><button id="lyE" type="button">提早 0.25 秒</button><b id="lyO">±0.00 秒</b><button id="lyL" type="button">延後 0.25 秒</button><button id="syncT" type="button" class="synct">對時模式</button></div>
+    <div id="syncP" class="syncp" hidden>
+      <p><b>對時方法：</b>歌曲會從頭播放。每聽到一句<strong>剛開始唱</strong>，就按一下下面的大按鈕（或空白鍵）。粉紅框是下一句。按錯了可以按「退回一句」，或點某一句歌詞從那句重按。</p>
+      <div class="syncrow"><button id="syncTap" type="button" class="synctap">這句開始了！（空白鍵）</button><span id="syncS"></span></div>
+      <div class="syncrow"><button id="syncU" type="button">退回一句</button><button id="syncOK" type="button">完成並套用</button><button id="syncC" type="button">複製時間軸</button><button id="syncR" type="button">還原預設時間</button></div>
+      <textarea id="syncX" hidden readonly aria-label="時間軸文字"></textarea>
+    </div>
+    <p id="syncM" class="note" style="text-align:right;margin:4px 0 0" role="status"></p>
+  </div>
+</section>
+
+<!-- 11 商用與著作權 -->
+<style>
+.rules{display:grid;gap:10px;margin-top:14px}
+.rules details{border:2px solid var(--ink);border-radius:6px}
+.rules summary{padding:16px 18px;font-weight:800;font-size:19px;cursor:pointer;min-height:44px}
+.rules details[open] summary{background:var(--em);color:#fff}
+.rules details div{padding:14px 18px}
+</style>
+<section class="s" data-t="商用、YouTube 與著作權">
+  <div class="in">
+    <span class="tag">第 6 問</span>
+    <h2>做出來的歌能商用、能放 YouTube 嗎？</h2>
+    <p class="note">政策可能更新，正式使用前請查官方最新條款。</p>
+    <div class="rules">
+      <details open><summary>商業使用</summary><div>Google 付費會員福利（AI Plus、Pro、Ultra）有寫「商業使用權」；免費帳號沒寫清楚。要拿來賺錢，建議用付費帳號製作。</div></details>
+      <details><summary>上傳 YouTube</summary><div><p>可以放，但要知道兩件事：</p><p>① 影片主角就是這首 AI 歌時，上傳要在「使用 AI 技術」選「是」。YouTube 表示單純標示不影響營利資格。</p><p style="margin:0">② YouTube 於 12 月 4 日公告正在調整音樂訂閱分潤：完全由 AI 做的歌之後不會分到<strong>音樂訂閱</strong>這筆收入。這不代表 AI 音樂不能上傳。</p></div></details>
+      <details><summary>著作權</summary><div><p>台灣智慧財產局曾回答：完全由 AI 生成的歌沒有著作權；但你自己寫的原創歌詞，符合條件就能享有著作權。想做真正屬於自己的歌，建議歌詞自己寫。</p><p style="margin:0"><strong>不要</strong>貼別人的歌詞、上傳別人的歌，會有侵權問題。</p></div></details>
+      <details><summary>隱藏浮水印</summary><div>Lyria 4 每首歌都藏有耳朵聽不到的浮水印。把歌上傳到 Gemini 問「這是不是 Google AI 做的」，它就能幫你查。</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 12 測驗 -->
+<style>
+.q{border:2px solid var(--ink);border-radius:6px;padding:12px 16px;margin-bottom:12px}
+.q p{font-weight:800;margin-bottom:10px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 14px;min-height:44px;text-align:left}
+.q .opts button.ok{background:var(--em);border-color:var(--em);color:#fff}
+.q .opts button.no{background:var(--pk);border-color:var(--pk);color:var(--pkink);text-decoration:line-through}
+.q .why{margin-top:10px;font-size:15px;color:var(--mute)}
+#quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#quiz .q{margin:0}
+@media(max-width:900px){#quiz{grid-template-columns:1fr}}
+#score{font-weight:900;font-size:22px;color:var(--emk)}
+</style>
+<section class="s" data-t="隨堂測驗">
+  <div class="in">
+    <span class="tag">隨堂測驗</span>
+    <h2>檢查一下：你記住了嗎？</h2>
+    <p>得分：<span id="score">0 / 5</span></p>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<!-- 13 總結 -->
+<style>
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--em);margin-top:3px;flex:none}
+.hero{background:var(--em);color:#fff;border-radius:6px;padding:24px}
+.hero h3{font-size:26px;color:#fff}
+@media(max-width:820px){.sum{grid-template-columns:1fr}}
+</style>
+<section class="s" data-t="重點整理與行動">
+  <div class="in">
+    <span class="tag">總結</span>
+    <h2>第一版當草稿，再慢慢改</h2>
+    <div class="sum">
+      <div class="hero">
+        <h3>作者的建議</h3>
+        <p>Lyria 4 和以前 AI 音樂最大的不同，是不用一次把話講完。第一版當草稿，聽完哪裡不喜歡再說，就像身邊坐了一位製作人陪你慢慢改。</p>
+        <p style="margin:0"><strong>第一個練習：</strong>幫家人或朋友做一首生日快樂歌，照著五要素寫。</p>
+        <div class="qr" style="margin-top:18px"><svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="簡報網址 QR Code"><rect width="37" height="37" fill="#fff"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM31,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM10,3h1v1h-1zM13,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM20,3h1v1h-1zM25,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM34,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM14,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM15,6h1v1h-1zM19,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM24,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM34,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM31,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM11,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM26,9h1v1h-1zM3,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM26,10h1v1h-1zM32,10h1v1h-1zM33,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM6,11h1v1h-1zM11,11h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM29,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM34,11h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM19,12h1v1h-1zM25,12h1v1h-1zM29,12h1v1h-1zM30,12h1v1h-1zM31,12h1v1h-1zM34,12h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM12,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM22,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM33,13h1v1h-1zM34,13h1v1h-1zM3,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM11,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM6,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM14,15h1v1h-1zM17,15h1v1h-1zM21,15h1v1h-1zM29,15h1v1h-1zM32,15h1v1h-1zM33,15h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM16,16h1v1h-1zM19,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM24,16h1v1h-1zM26,16h1v1h-1zM28,16h1v1h-1zM30,16h1v1h-1zM32,16h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM23,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM32,18h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM31,19h1v1h-1zM33,19h1v1h-1zM34,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM27,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM2,21h1v1h-1zM3,21h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM18,21h1v1h-1zM21,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM30,21h1v1h-1zM33,21h1v1h-1zM34,21h1v1h-1zM3,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM23,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM2,23h1v1h-1zM3,23h1v1h-1zM7,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM25,23h1v1h-1zM28,23h1v1h-1zM34,23h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM14,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM30,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM3,25h1v1h-1zM5,25h1v1h-1zM9,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM31,25h1v1h-1zM2,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM9,26h1v1h-1zM11,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM33,26h1v1h-1zM34,26h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM19,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM26,27h1v1h-1zM30,27h1v1h-1zM31,27h1v1h-1zM33,27h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM11,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM22,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM26,29h1v1h-1zM30,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM11,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM32,30h1v1h-1zM2,31h1v1h-1zM4,31h1v1h-1zM5,31h1v1h-1zM6,31h1v1h-1zM8,31h1v1h-1zM10,31h1v1h-1zM13,31h1v1h-1zM14,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM18,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM22,31h1v1h-1zM23,31h1v1h-1zM25,31h1v1h-1zM29,31h1v1h-1zM31,31h1v1h-1zM32,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM2,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM12,32h1v1h-1zM13,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM28,32h1v1h-1zM29,32h1v1h-1zM31,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM10,33h1v1h-1zM13,33h1v1h-1zM14,33h1v1h-1zM15,33h1v1h-1zM17,33h1v1h-1zM18,33h1v1h-1zM20,33h1v1h-1zM24,33h1v1h-1zM25,33h1v1h-1zM26,33h1v1h-1zM29,33h1v1h-1zM30,33h1v1h-1zM31,33h1v1h-1zM34,33h1v1h-1zM2,34h1v1h-1zM3,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM11,34h1v1h-1zM12,34h1v1h-1zM14,34h1v1h-1zM15,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM18,34h1v1h-1zM19,34h1v1h-1zM21,34h1v1h-1zM22,34h1v1h-1zM23,34h1v1h-1zM25,34h1v1h-1zM27,34h1v1h-1zM28,34h1v1h-1zM30,34h1v1h-1zM32,34h1v1h-1z" fill="#000"/></svg><div><b style="color:#fff">掃描 QR Code 回到簡報</b><span style="color:#e6fff4">jie0710git.github.io/xinjia-ai-music</span></div></div>
+      </div>
+      <div class="chk" id="chk">
+        <b>動手檢查清單</b>
+        <label><input type="checkbox" id="c1">打開 flowmusic.app 或下載 App，用 Google 帳號登入</label>
+        <label><input type="checkbox" id="c2">有付費方案的話，勾選 Google One 福利</label>
+        <label><input type="checkbox" id="c3">確認 Producer 的 Music model 是 Lyria 4</label>
+        <label><input type="checkbox" id="c4">用五要素寫出第一首歌的提示詞</label>
+        <label><input type="checkbox" id="c5">檢查 AI 寫的歌詞是否自然</label>
+        <label><input type="checkbox" id="c6">用「改哪裡／改成什麼／什麼不要動」修改一段</label>
+        <label><input type="checkbox" id="c7">下載 MP3 或 WAV；上傳 YouTube 記得標示 AI</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="投影片導覽">
+  <button id="prev" aria-label="上一張">←</button>
+  <div id="prog"><i></i></div>
+  <span id="cnt">1 / 16</span>
+  <button id="fs" aria-label="全螢幕">全螢幕</button>
+  <button id="toc" aria-label="目錄" aria-expanded="false">目錄</button>
+  <button id="next" aria-label="下一張">→</button>
+</nav>
+<div id="menu" role="menu"></div>
+
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.querySelectorAll('.s')],N=S.length;
+const prev=document.getElementById('prev'),next=document.getElementById('next'),cnt=document.getElementById('cnt'),bar=document.querySelector('#prog i'),menu=document.getElementById('menu'),toc=document.getElementById('toc');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(N-1,i));S[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const upd=()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);cnt.textContent=(cur+1)+' / '+N;bar.style.width=((cur+1)/N*100)+'%';prev.disabled=cur===0;next.disabled=cur===N-1;menu.querySelectorAll('a').forEach((a,j)=>a.classList.toggle('cur',j===cur))};
+deck.addEventListener('scroll',()=>requestAnimationFrame(upd));
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|AUDIO/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+menu.innerHTML=S.map((s,i)=>'<a href="#" data-i="'+i+'">'+(i+1)+'. '+s.dataset.t+'</a>').join('');
+menu.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();go(+a.dataset.i);menu.classList.remove('on');toc.setAttribute('aria-expanded','false')};
+const fsb=document.getElementById('fs');
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsT=async()=>{try{if(fsOn()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const el=document.documentElement;await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(e){fsb.textContent='按 F11 全螢幕';setTimeout(()=>fsb.textContent=fsOn()?'離開全螢幕':'全螢幕',2500)}};
+fsb.onclick=fsT;
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsb.textContent=fsOn()?'離開全螢幕':'全螢幕';setTimeout(()=>S[cur].scrollIntoView({inline:'start',block:'nearest'}),150)}));
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='f'||e.key==='F')fsT()});
+toc.onclick=()=>{const on=menu.classList.toggle('on');toc.setAttribute('aria-expanded',on)};
+addEventListener('resize',()=>S[cur].scrollIntoView({inline:'start',block:'nearest'}));
+
+/* agenda */
+const ag=[['Lyria 4 是什麼？','三個新功能與限制',2],['在哪裡用？','Flow Music 與 Gemini 的差別',3],['要不要錢？','點數計算器',4],['怎麼做第一首歌？','三種開始方式',5],['提示詞怎麼寫、怎麼改？','五要素產生器與修改指令',6],['實作案例','新嘉國小課間律動歌',10],['能商用、放 YouTube 嗎？','商用、分潤、著作權',13]];
+document.getElementById('agenda').innerHTML=ag.map((a,i)=>'<button data-i="'+a[2]+'"><b>'+(i+1)+'. '+a[0]+'</b><span>'+a[1]+'</span></button>').join('');
+document.getElementById('agenda').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+
+/* calculator */
+const pts=document.getElementById('pts'),ptsv=document.getElementById('ptsv'),songs=document.getElementById('songs'),pn=document.getElementById('plannote'),plan=document.getElementById('plan');
+const calc=(note)=>{const p=+pts.value;ptsv.textContent=p.toLocaleString();songs.textContent=Math.floor(p/5).toLocaleString();pn.textContent=note||(p.toLocaleString()+' 點 ÷ 每首 5 點')};
+plan.onclick=e=>{const b=e.target.closest('button');if(!b)return;plan.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.p==='free'){pts.value=30;calc('每日補 30 點 ÷ 每首 5 點（每天）')}else{pts.value=10000;calc('每月 1 萬點 ÷ 每首 5 點，Google 稱約 2000 首（每月）')}};
+pts.addEventListener('input',()=>{plan.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));calc()});
+calc('每日補 30 點 ÷ 每首 5 點（每天）');
+
+/* tabs */
+const st=document.getElementById('starttabs'),tps=[...document.querySelectorAll('.tp')];
+st.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));tps.forEach(p=>p.hidden=p.dataset.k!==b.dataset.k)};
+
+/* prompt builder */
+const $=id=>document.getElementById(id);
+const pb=()=>{const L=$('lang').value,lyr=$('mode').value==='lyrics';
+let t='做一首'+$('g').value+'，用'+L+'演唱。\n感覺：'+$('m').value+'。\n樂器：'+$('i').value+'。\n歌手：'+$('v').value+'。\n長度：'+$('len').value+'。';
+t+=lyr?'\n\nLyrics:\n'+$('ly').value:'\n主題：'+$('ly').value+'。';
+$('pout').textContent=t};
+['g','m','i','v','lang','mode','ly','len'].forEach(id=>$(id).addEventListener('input',pb));
+$('mode').addEventListener('change',()=>{if($('mode').value==='lyrics'&&!$('ly').value.includes('\n'))$('ly').value='（主歌）\n第一句歌詞\n第二句歌詞\n（副歌）\n副歌第一句 (回唱的句子)';pb()});
+pb();
+const eb=()=>{$('eout').textContent='只改'+$('ew').value+'。\n'+$('ek').value+'都維持原樣，其他段落完全不要動。\n\n新的歌詞：\n'+$('en').value};
+['ew','en','ek'].forEach(id=>$(id).addEventListener('input',eb));eb();
+const cp=(src,msg)=>async()=>{try{await navigator.clipboard.writeText($(src).textContent);$(msg).textContent='已複製'}catch(e){$(msg).textContent='請手動選取文字複製'}setTimeout(()=>$(msg).textContent='',2000)};
+$('pcopy').onclick=cp('pout','pmsg');$('ecopy').onclick=cp('eout','emsg');
+const fb=()=>{$('fout').textContent='做一首用在'+$('sg').value+'的歌，用國語演唱，是'+$('sch').value+'專屬的課間律動歌。\n感覺：適合國小學生，節奏輕快、朗朗上口，有節奏口令、重複唱句和押韻，讓孩子聽幾次就能跟著唱、跟著動。\n樂器：手指撥弦的木吉他和輕柔的手拍鼓開場，接著加入電吉他。\n歌手：聲音溫暖悅耳的女聲。\n長度：約 3 分鐘。\n主題：'+$('sch').value+'十點十分課間活動、晨間運動、跑步、跳繩和全校律動。\n\nLyrics:\n'+$('sly').value};
+['sch','sg','sly'].forEach(id=>$(id).addEventListener('input',fb));fb();
+$('gcopy').onclick=cp('gptp','gmsg');$('fcopy').onclick=cp('fout','fmsg');
+
+/* reveal */
+document.querySelectorAll('.test button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+
+
+/* quiz */
+const Q=[
+['想試 Lyria 4，影片最推薦的入口是？',['Gemini 免費版','Flow Music','下載名為 Lyria 4 的 App'],1,'Lyria 4 不是獨立 App；Gemini 在台灣只有 AI Ultra 才用 Lyria 4。'],
+['做一首歌要扣幾點？',['1 點','5 點','30 點'],1,'每首 5 點；作者帳號每天補 30 點，約可做 6 首。'],
+['寫「誰來唱」時應該怎麼寫？',['直接寫知名歌手名字','描述聲音特質，例如溫暖的女聲','留空讓 AI 決定最好'],1,'寫聲音的樣子（男女、溫暖或沙啞），不要寫歌手名字。'],
+['想讓 AI 重新唱出改過的歌詞，該用哪個方法？',['Edit details','跟 Producer 說改哪裡、改成什麼、什麼不要動','重新整首生成'],1,'Edit details 只改畫面上顯示的歌詞，不會重唱。'],
+['依台灣智慧財產局的說法，哪一部分可能享有著作權？',['完全由 AI 生成的旋律','你自己寫的原創歌詞','AI 自動寫的歌詞'],1,'完全 AI 生成的歌沒有著作權；自己的原創歌詞符合條件可以有。']];
+const qz=$('quiz'),sc=$('score');let got=0;
+qz.innerHTML=Q.map((q,i)=>'<div class="q" data-i="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p><div class="opts">'+q[1].map((o,j)=>'<button data-j="'+j+'">'+o+'</button>').join('')+'</div><div class="why" hidden></div></div>').join('');
+qz.onclick=e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q');if(box.dataset.done)return;const q=Q[+box.dataset.i],j=+b.dataset.j;box.dataset.done=1;
+box.querySelectorAll('button')[q[2]].classList.add('ok');if(j!==q[2])b.classList.add('no');else got++;
+const w=box.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'答對了！':'正確答案已標綠。')+q[3];sc.textContent=got+' / '+Q.length};
+
+/* auto-fit: enlarge each slide's content to fill the screen */
+const fit=sl=>{const box=sl.querySelector(':scope>.in,:scope>.l');if(!box)return;box.style.zoom=1;
+if(innerWidth<700)return;
+const ok=()=>sl.scrollHeight<=sl.clientHeight+1&&sl.scrollWidth<=sl.clientWidth+1;
+if(!ok())return;let lo=1,hi=1.7;for(let k=0;k<9;k++){const m=(lo+hi)/2;box.style.zoom=m;if(ok())lo=m;else hi=m}box.style.zoom=lo};
+const fitAll=()=>S.forEach(fit);
+let ft;addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(fitAll,150)});
+document.fonts&&document.fonts.ready.then(fitAll);fitAll();
+document.addEventListener('click',e=>{const sl=e.target.closest('.s');if(sl&&e.target.closest('[role=tab],details summary,.test button'))setTimeout(()=>fit(sl),50)});
+upd();
+}
+/* KTV lyrics + tap-to-sync */
+{const au=document.getElementById('aud'),box=document.getElementById('lyr');
+if(au&&box){const ln=[...box.querySelectorAll('.ln')].map(e=>({e,s:+e.dataset.s,t:+e.dataset.e}));
+const N=ln.length,def=ln.map(x=>x.s),$=id=>document.getElementById(id);
+const setTimes=arr=>{arr.forEach((v,i)=>{ln[i].s=v});ln.forEach((x,i)=>{x.t=i<N-1?Math.min(ln[i+1].s,x.s+6):x.s+2.5})};
+const save=arr=>{try{localStorage.setItem('lyTimes',JSON.stringify(arr))}catch(e){}};
+try{const sv=JSON.parse(localStorage.getItem('lyTimes')||'null');if(Array.isArray(sv)&&sv.length===N)setTimes(sv)}catch(e){}
+let off=0;try{off=+localStorage.getItem('lyOff')||0}catch(e){}
+const oe=$('lyO');const showOff=()=>oe.textContent=(off>0?'+':off<0?'−':'±')+Math.abs(off).toFixed(2)+' 秒';showOff();
+const nudge=d=>{off=Math.round((off+d)*100)/100;try{localStorage.setItem('lyOff',off)}catch(e){}showOff();tick(true)};
+$('lyE').onclick=()=>nudge(-0.25);$('lyL').onclick=()=>nudge(0.25);
+let cur=-1,raf=0,sync=false,nx=0;
+const tick=force=>{const t=au.currentTime-(sync?0:off);let k=-1;for(let i=0;i<N;i++){if(t>=ln[i].s)k=i;else break}
+const gap=k>=0&&t>ln[k].t+1.2;const a=k;
+if(a!==cur||force){ln.forEach((x,i)=>{x.e.classList.toggle('done',i<a||(gap&&i===a));x.e.classList.toggle('on',i===a&&!gap);x.e.classList.toggle('nx',sync&&i===nx)});cur=a;
+const fo=sync?ln[Math.min(nx,N-1)].e:(a>=0?ln[a].e:null);if(fo)box.scrollTop=fo.offsetTop-box.clientHeight/2+fo.offsetHeight/2}
+if(k>=0&&!gap){const x=ln[k];x.e.style.setProperty('--p',Math.min(100,Math.max(0,(t-x.s)/(x.t-x.s)*115))+'%')}};
+const loop=()=>{tick();if(!au.paused)raf=requestAnimationFrame(loop)};
+au.addEventListener('play',()=>{cancelAnimationFrame(raf);loop()});au.addEventListener('seeked',()=>tick(true));au.addEventListener('pause',()=>tick(true));
+/* sync mode */
+const pnl=$('syncP'),stat=$('syncS'),big=$('syncTap'),tg=$('syncT'),msg=$('syncM');
+const times=ln.map(x=>x.s);
+const show=()=>{stat.textContent=nx<N?`第 ${nx+1} / ${N} 句：${ln[nx].e.textContent}`:'全部按完了！可以按「完成」';big.disabled=nx>=N;tick(true)};
+const refit=()=>dispatchEvent(new Event('resize'));
+const enter=()=>{sync=true;pnl.hidden=false;tg.textContent='結束對時';box.classList.add('syncing');nx=0;times.splice(0,N,...ln.map(x=>x.s));au.currentTime=0;au.play().catch(()=>{});show();refit();big.focus()};
+const leave=()=>{sync=false;pnl.hidden=true;tg.textContent='對時模式';box.classList.remove('syncing');ln.forEach(x=>x.e.classList.remove('nx'));tick(true);refit()};
+tg.onclick=()=>sync?leave():enter();
+const tap=()=>{if(!sync||nx>=N)return;const t=Math.max(0,au.currentTime-0.15);
+for(let i=nx;i<N;i++){if(i===nx)times[i]=t;else if(times[i]<=t)times[i]=t+0.3*(i-nx)}
+setTimes(times);nx++;show()};
+big.onclick=tap;
+addEventListener('keydown',e=>{if(sync&&(e.code==='Space'||e.key===' ')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();e.stopPropagation();if(!e.repeat)tap()}},true);
+$('syncU').onclick=()=>{if(nx>0){nx--;show()}};
+box.addEventListener('click',e=>{const el=e.target.closest('.ln');if(!el)return;const i=ln.findIndex(x=>x.e===el);
+if(sync){nx=i;au.currentTime=Math.max(0,(i>0?ln[i-1].s:0)-0.3);au.play().catch(()=>{});show();return}
+au.currentTime=Math.max(0,ln[i].s+off-0.05);au.play().catch(()=>{})});
+$('syncOK').onclick=()=>{save(ln.map(x=>+x.s.toFixed(2)));msg.textContent='已套用並儲存在這台電腦的瀏覽器。記得按「複製時間軸」貼給 Claude，才能固定寫進簡報。';leave()};
+$('syncR').onclick=()=>{setTimes(def);try{localStorage.removeItem('lyTimes')}catch(e){}msg.textContent='已還原成預設時間。';tick(true)};
+$('syncC').onclick=async()=>{const txt=JSON.stringify(ln.map(x=>+x.s.toFixed(2)));try{await navigator.clipboard.writeText(txt);msg.textContent='已複製時間軸，請貼給 Claude。'}catch(e){const ta=$('syncX');ta.hidden=false;ta.value=txt;ta.select();msg.textContent='無法自動複製，請手動全選下方文字複製。'}};
+tick(true);
+}}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
